@@ -1,511 +1,179 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Production Flow Explorer</title>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
 <style>
-  :root {
-    --bg: #060b14;
-    --panel: #0c1524;
-    --border: #1a3a5c;
-    --accent: #00d4ff;
-    --accent2: #ff6b35;
-    --accent3: #39ff14;
-    --text: #c8e6f8;
-    --muted: #3a5a7a;
-    --card-bg: #0d1e30;
-    --glow: 0 0 20px rgba(0,212,255,0.3);
-  }
- 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
- 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Share Tech Mono', monospace;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
- 
-  /* Animated grid background */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none;
-    z-index: 0;
-  }
- 
-  .container {
-    position: relative;
-    z-index: 1;
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 40px 20px;
-  }
- 
-  /* Header */
-  header {
-    text-align: center;
-    margin-bottom: 50px;
-  }
- 
-  .logo-line {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    margin-bottom: 8px;
-  }
- 
-  .logo-line::before,
-  .logo-line::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent));
-  }
-  .logo-line::after {
-    background: linear-gradient(90deg, var(--accent), transparent);
-  }
- 
-  h1 {
-    font-family: 'Orbitron', monospace;
-    font-size: clamp(1.2rem, 4vw, 2rem);
-    font-weight: 900;
-    color: var(--accent);
-    text-shadow: 0 0 30px rgba(0,212,255,0.6);
-    letter-spacing: 0.1em;
-    white-space: nowrap;
-  }
- 
-  .subtitle {
-    color: var(--muted);
-    font-size: 0.78rem;
-    letter-spacing: 0.2em;
-    margin-top: 6px;
-  }
- 
-  /* Selector section */
-  .selector-section {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 28px 32px;
-    margin-bottom: 32px;
-    box-shadow: var(--glow);
-    position: relative;
-    overflow: hidden;
-  }
- 
-  .selector-section::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  }
- 
-  .selector-label {
-    font-size: 0.7rem;
-    color: var(--muted);
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    margin-bottom: 12px;
-  }
- 
-  .select-wrapper {
-    position: relative;
-    display: inline-block;
-    width: 100%;
-  }
- 
-  select {
-    width: 100%;
-    background: #080f1a;
-    color: var(--accent);
-    border: 1px solid var(--accent);
-    border-radius: 8px;
-    padding: 14px 48px 14px 18px;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 1rem;
-    appearance: none;
-    cursor: pointer;
-    outline: none;
-    transition: box-shadow 0.2s, border-color 0.2s;
-    box-shadow: 0 0 12px rgba(0,212,255,0.15);
-  }
- 
-  select:focus, select:hover {
-    box-shadow: 0 0 24px rgba(0,212,255,0.35);
-    border-color: #4de8ff;
-  }
- 
-  select option {
-    background: #080f1a;
-    color: var(--text);
-    padding: 8px;
-  }
- 
-  .select-arrow {
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--accent);
-    pointer-events: none;
-    font-size: 1.1rem;
-  }
- 
-  /* Quick buttons */
-  .quick-label {
-    font-size: 0.68rem;
-    color: var(--muted);
-    letter-spacing: 0.2em;
-    margin: 20px 0 10px;
-  }
- 
-  .quick-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
- 
-  .quick-btn {
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-family: 'Share Tech Mono', monospace;
-    font-size: 0.78rem;
-    cursor: pointer;
-    transition: all 0.2s;
-    letter-spacing: 0.05em;
-  }
- 
-  .quick-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    box-shadow: 0 0 10px rgba(0,212,255,0.2);
-    background: rgba(0,212,255,0.05);
-  }
- 
-  .quick-btn.active {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: rgba(0,212,255,0.1);
-    box-shadow: 0 0 14px rgba(0,212,255,0.25);
-  }
- 
-  /* Result panel */
-  #result-panel {
-    display: none;
-    animation: fadeSlideIn 0.35s ease;
-  }
- 
-  @keyframes fadeSlideIn {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
- 
-  .result-header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 20px;
-  }
- 
-  .selected-node {
-    font-family: 'Orbitron', monospace;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--accent);
-    text-shadow: 0 0 20px rgba(0,212,255,0.5);
-  }
- 
-  .arrow-label {
-    color: var(--muted);
-    font-size: 0.8rem;
-    letter-spacing: 0.1em;
-  }
- 
-  .result-count {
-    margin-left: auto;
-    background: rgba(0,212,255,0.1);
-    border: 1px solid var(--accent);
-    color: var(--accent);
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-  }
- 
-  /* Output cards grid */
-  .output-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 14px;
-    margin-bottom: 28px;
-  }
- 
-  .output-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 18px 14px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.22s;
-    position: relative;
-    overflow: hidden;
-    animation: cardPop 0.3s ease backwards;
-  }
- 
-  .output-card:nth-child(1) { animation-delay: 0.05s; }
-  .output-card:nth-child(2) { animation-delay: 0.1s; }
-  .output-card:nth-child(3) { animation-delay: 0.15s; }
-  .output-card:nth-child(4) { animation-delay: 0.2s; }
-  .output-card:nth-child(5) { animation-delay: 0.25s; }
-  .output-card:nth-child(6) { animation-delay: 0.3s; }
- 
-  @keyframes cardPop {
-    from { opacity: 0; transform: scale(0.85); }
-    to   { opacity: 1; transform: scale(1); }
-  }
- 
-  .output-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
- 
-  .output-card:hover {
-    border-color: var(--accent);
-    background: rgba(0,212,255,0.07);
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(0,212,255,0.15);
-  }
- 
-  .output-card:hover::before { opacity: 1; }
- 
-  .output-card.endpoint {
-    border-color: rgba(255,107,53,0.4);
-  }
- 
-  .output-card.endpoint::before {
-    background: linear-gradient(90deg, transparent, var(--accent2), transparent);
-  }
- 
-  .output-card.endpoint:hover {
-    border-color: var(--accent2);
-    background: rgba(255,107,53,0.07);
-    box-shadow: 0 8px 24px rgba(255,107,53,0.15);
-  }
- 
-  .output-card.self-ref {
-    border-color: rgba(57,255,20,0.3);
-    border-style: dashed;
-  }
- 
-  .card-name {
-    font-family: 'Orbitron', monospace;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 6px;
-    letter-spacing: 0.05em;
-  }
- 
-  .output-card.endpoint .card-name { color: #ff9966; }
-  .output-card.self-ref .card-name { color: #39ff14; }
- 
-  .card-badge {
-    font-size: 0.62rem;
-    letter-spacing: 0.1em;
-    padding: 2px 8px;
-    border-radius: 10px;
-    display: inline-block;
-  }
- 
-  .badge-produces {
-    background: rgba(0,212,255,0.1);
-    color: var(--accent);
-    border: 1px solid rgba(0,212,255,0.3);
-  }
- 
-  .badge-endpoint {
-    background: rgba(255,107,53,0.1);
-    color: var(--accent2);
-    border: 1px solid rgba(255,107,53,0.3);
-  }
- 
-  .badge-self {
-    background: rgba(57,255,20,0.08);
-    color: #39ff14;
-    border: 1px solid rgba(57,255,20,0.25);
-  }
- 
-  /* Click-to-explore hint */
-  .card-hint {
-    font-size: 0.6rem;
-    color: var(--muted);
-    margin-top: 6px;
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
- 
-  .output-card:hover .card-hint { opacity: 1; }
- 
-  /* Chain path */
-  .chain-section {
-    background: rgba(0,212,255,0.03);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px 20px;
-    margin-bottom: 20px;
-  }
- 
-  .chain-label {
-    font-size: 0.67rem;
-    color: var(--muted);
-    letter-spacing: 0.2em;
-    margin-bottom: 10px;
-  }
- 
-  .chain-path {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-  }
- 
-  .chain-node {
-    background: rgba(0,212,255,0.08);
-    border: 1px solid rgba(0,212,255,0.25);
-    color: var(--accent);
-    padding: 4px 12px;
-    border-radius: 4px;
-    font-size: 0.8rem;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
- 
-  .chain-node:hover {
-    background: rgba(0,212,255,0.18);
-    box-shadow: 0 0 10px rgba(0,212,255,0.2);
-  }
- 
-  .chain-node.current {
-    background: rgba(0,212,255,0.18);
-    border-color: var(--accent);
-    font-weight: bold;
-  }
- 
-  .chain-sep {
-    color: var(--muted);
-    font-size: 0.9rem;
-  }
- 
-  /* Empty state */
-  .empty-state {
-    text-align: center;
-    padding: 60px 20px;
-    color: var(--muted);
-  }
- 
-  .empty-icon {
-    font-size: 3rem;
-    margin-bottom: 16px;
-    opacity: 0.4;
-  }
- 
-  .empty-text {
-    font-size: 0.85rem;
-    letter-spacing: 0.1em;
-  }
- 
-  /* No outputs state */
-  .no-outputs {
-    background: rgba(255,107,53,0.05);
-    border: 1px solid rgba(255,107,53,0.2);
-    border-radius: 8px;
-    padding: 20px;
-    text-align: center;
-    color: #ff9966;
-    font-size: 0.85rem;
-    letter-spacing: 0.1em;
-  }
- 
-  /* Legend */
-  .legend {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-  }
- 
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 0.7rem;
-    color: var(--muted);
-  }
- 
-  .legend-dot {
-    width: 10px; height: 10px;
-    border-radius: 2px;
-    border: 1px solid;
-    flex-shrink: 0;
-  }
- 
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+body {
+  background: #060b14;
+  color: #c8e6f8;
+  font-family: monospace;
+  padding: 30px;
+}
+
+h1 {
+  color: #00d4ff;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 20px;
+  background: #0c1524;
+  color: #00d4ff;
+  border: 1px solid #00d4ff;
+  border-radius: 6px;
+}
+
+.card {
+  display: inline-block;
+  padding: 12px 16px;
+  margin: 8px;
+  border-radius: 8px;
+  border: 1px solid #1a3a5c;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.card:hover {
+  border-color: #00d4ff;
+  background: rgba(0,212,255,0.1);
+}
+
+.endpoint {
+  border-color: #ff6b35;
+  color: #ff9966;
+}
+
+.chain {
+  margin-bottom: 15px;
+}
+
+.chain span {
+  margin-right: 6px;
+  cursor: pointer;
+  color: #00d4ff;
+}
+
+.chain span:hover {
+  text-decoration: underline;
+}
 </style>
 </head>
+
 <body>
-<div class="container">
- 
-  <header>
-    <div class="logo-line">
-      <h1>PRODUCTION FLOW EXPLORER</h1>
-    </div>
-    <div class="subtitle">SELECT A NODE · DISCOVER WHAT IT PRODUCES</div>
-  </header>
- 
-  <div class="selector-section">
-    <div class="selector-label">▸ SELECT A NODE</div>
-    <div class="select-wrapper">
-      <select id="node-select" onchange="selectNode(this.value)">
-        <option value="">— Choose a production node —</option>
-      </select>
-      <span class="select-arrow">▾</span>
-    </div>
- 
-    <div class="quick-label">▸ QUICK SELECT</div>
-    <div class="quick-buttons" id="quick-buttons"></div>
-  </div>
- 
-  <div id="result-panel">
-    <div class="chain-section" id="chain-section" style="display:none">
-      <div class="chain-label">▸ NAVIGATION PATH</div>
-      <div class="chain-path" id="chain-path"></div>
-    </div>
- 
-    <div class="result-header">
-      <d
+
+<h1>Production Flow Explorer</h1>
+
+<select id="node-select" onchange="selectNode(this.value)">
+  <option value="">Select Node</option>
+</select>
+
+<div class="chain" id="chain"></div>
+
+<div id="output"></div>
+
+<script>
+
+const flowData = {
+  "F00": ["F01"],
+  "F01": ["P01", "P02", "PINT"],
+  "P01": ["AOUT", "APC", "WAFOUT", "ARDL"],
+  "P02": ["ARDL", "AOUT", "APC"],
+  "PINT": ["P01"],
+  "AOUT": ["TSOUT"],
+  "APC": ["AOUT", "APC", "APP"],
+  "WAFOUT": ["AFGPN"],
+  "ARDL": ["APP", "AOUT", "APC"],
+  "TSOUT": ["TFGPN"],
+  "APP": ["APP2"],
+  "APP2": ["DOUT"],
+  "DOUT": ["DFGPN"],
+  "TFGPN": ["MINT", "MFGPN", "MCTO", "MODOUT"],
+  "MINT": ["MFGPN", "MODOUT"],
+  "MFGPN": [],
+  "MCTO": ["CFGPN"],
+  "MODOUT": ["RFGPN"],
+  "CFGPN": ["RFGPN"],
+  "RFGPN": [],
+  "DFGPN": [],
+  "AFGPN": []
+};
+
+// ✅ populate dropdown
+const dropdown = document.getElementById("node-select");
+Object.keys(flowData).forEach(n => {
+  let opt = document.createElement("option");
+  opt.value = n;
+  opt.textContent = n;
+  dropdown.appendChild(opt);
+});
+
+let path = [];
+
+// ✅ main selection logic
+function selectNode(node) {
+  if (!node) return;
+
+  path.push(node);
+  render();
+}
+
+// ✅ render UI
+function render() {
+  const output = document.getElementById("output");
+  const chainDiv = document.getElementById("chain");
+
+  // show path
+  chainDiv.innerHTML = "";
+  path.forEach((p, i) => {
+    let span = document.createElement("span");
+    span.textContent = p;
+    span.onclick = () => {
+      path = path.slice(0, i + 1);
+      render();
+    };
+    chainDiv.appendChild(span);
+
+    if (i < path.length - 1) {
+      chainDiv.append(" → ");
+    }
+  });
+
+  let current = path[path.length - 1];
+  let outputs = flowData[current] || [];
+
+  output.innerHTML = "";
+
+  if (outputs.length === 0) {
+    output.innerHTML = "<p>No further outputs (END NODE)</p>";
+    return;
+  }
+
+  outputs.forEach(o => {
+    let div = document.createElement("div");
+    div.className = "card";
+
+    if (flowData[o].length === 0) {
+      div.classList.add("endpoint");
+    }
+
+    div.textContent = o;
+
+    div.onclick = () => {
+      selectNode(o);
+    };
+
+    output.appendChild(div);
+  });
+}
+
+</script>
+
+</body>
+</html>
